@@ -39,7 +39,7 @@ $ pipenv run ./src/manage.py makemigrations --settings=byfs.settings.local
 $ pipenv run ./src/manage.py migrate --settings=byfs.settings.local
 ```
 
-local 스테이지의 데이터베이스를 밤새 중지 했더라도, 데이터 파일은 호스트 파일 시스템에 저장되었기 때문에  
+local 스테이지의 데이터베이스를 밤새 중지 했더라도, 데이터 파일은 호스트 파일 시스템에 저장되었기 때문에 
 별도의 마이그레이션이 일어나지 않는 것을 알 수 있다. 슈퍼유저도 다시 만들지 않아도 된다.
 
 ## 다음으로 dev 스테이지를 마이그레이션 한다.
@@ -76,8 +76,7 @@ Running migrations:
   Applying sessions.0001_initial... OK
 ```
 
-AWS RDS의 MySQL5.7을 마이그레이션 하니 위와 같이 경고(WARNINGS)가 나타났다.  
-HINT의 내용을 참고하여 OPTIONS를 설정하니 경고가 사라졌다.
+AWS RDS의 MySQL5.7을 마이그레이션 하니 위와 같이 경고(WARNINGS)가 나타났다. HINT의 내용을 참고하여 OPTIONS를 설정하니 경고가 사라졌다.
 
 ***상기 옵션이 무엇을 뜻하는지 시간이 날 때 알아보면 좋을 것 같다.***
 
