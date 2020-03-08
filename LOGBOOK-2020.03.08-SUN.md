@@ -22,7 +22,7 @@ $ TF_VAR_mysql_username=**** TF_VAR_mysql_password=**** terraform apply -var-fil
 ```
 
 **주의**:  
-common 환경에서 테라폼 IAM에 권한을 부여하는 블록이 있는데, 이 부분의 적용 속도가 느려서 최초 실행시 명령이 실패한다.  
+common 환경에서 테라폼 IAM에 권한을 부여하는 블록이 있는데, 이 부분의 적용 속도가 느려서 최초 실행시 명령이 실패한다.
 잠시 기다렸다가 다시 시도하면, 적용이 성공한다.
 
 
