@@ -3,7 +3,7 @@
 ## local 스테이지에 MySQL의 띄운다.
 
 ```bash
-# CHDIR: ${BYFS}/django
+# CHDIR: ${BYFS_PATH}/django
 
 $ docker-compose up -d
 ```
@@ -58,7 +58,7 @@ common 환경에서 테라폼 IAM에 권한을 부여하는 블록이 있는데,
 ## 먼저 lacal 스테이지를 마이그레이션 한다.
 
 ```bash
-# CHDIR: ${BYFS}/django
+# CHDIR: ${BYFS_PATH}/django
 
 $ pipenv run ./src/manage.py makemigrations --settings=byfs.settings.local
 $ pipenv run ./src/manage.py migrate --settings=byfs.settings.local
@@ -70,7 +70,7 @@ local 스테이지의 데이터베이스를 밤새 중지 했더라도, 데이�
 ## 다음으로 dev 스테이지를 마이그레이션 한다.
 
 ```bash
-# CHDIR: ${BYFS}/django
+# CHDIR: ${BYFS_PATH}/django
 
 $ pipenv run ./src/manage.py makemigrations --settings=byfs.settings.dev
 $ pipenv run ./src/manage.py migrate --settings=byfs.settings.dev
@@ -108,7 +108,7 @@ AWS RDS의 MySQL5.7을 마이그레이션 하니 위와 같이 경고(WARNINGS)�
 dev 스테이지의 데이터베이스는 새로 만들어졌으므로 슈퍼유저를 추가한다.
 
 ```bash
-# CHDIR: ${BYFS}/django
+# CHDIR: ${BYFS_PATH}/django
 
 $ pipenv run ./src/manage.py createsuperuser --settings=byfs.settings.dev
 Username (leave blank to use 'ghilbut'): ↵
@@ -121,7 +121,7 @@ Superuser created successfully.
 Django 서버가 동작하는지 확인한다.
 
 ```bash
-# CHDIR: ${BYFS}/django
+# CHDIR: ${BYFS_PATH}/django
 
 $ pipenv run ./src/manage.py runserver 0:8000 --settings=byfs.settings.dev
 Watching for file changes with StatReloader
@@ -149,7 +149,7 @@ local stage가 아닌 AWS의 MySQL을 사용한건지 데이터베이스 도구�
 **Uvicorn(Asgi)을 추가한다.**
 
 ```bash
-# CHDIR: ${BYFS}/django
+# CHDIR: ${BYFS_PATH}/django
 
 $ pipenv install uvicorn~=0.11.3
 ...
@@ -168,7 +168,7 @@ Successfully tagged ghilbut/byfs:latest
 
 **동작을 확인한다.**
 ```bash
-# CHDIR: ${BYFS}/django
+# CHDIR: ${BYFS_PATH}/django
 
 # run with development server
 $ docker run -it --rm \
@@ -215,4 +215,32 @@ INFO:     Finished server process [1]
 
 ```bash
 $ docker push ghilbut/byfs
+```
+
+# 4. Django를 위한 AWS ECS Fargate 환경을 만든다.
+
+# 5. 마무리
+
+## AWS의 dev 스테이지를 제거한다.
+
+```bash
+# CHDIR: ${BYFS_PATH}/terraform/environments/develop
+
+$ TF_VAR_mysql_username=byfs-dev TF_VAR_mysql_password=byfs-dev-pw terraform destroy -var-file=dev.tfvars
+```
+
+## AWS의 공유 자원들을 제거한다.
+
+```bash
+# CHDIR: ${BYFS_PATH}/terraform/environments/common
+
+$ terraform destroy
+```
+
+## local 스테이지의 MySQL을 제거한다.
+
+```bash
+# CHDIR: ${BYFS_PATH}/django
+
+$ docker-compose down
 ```
