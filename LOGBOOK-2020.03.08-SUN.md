@@ -22,7 +22,7 @@ $ TF_VAR_mysql_username=**** TF_VAR_mysql_password=**** terraform apply -var-fil
 ```
 
 **주의**:  
-common 환경에서 테라폼 IAM에 권한을 부여하는 블록이 있는데, 이 부분의 적용 속도가 느려서 명령이 실패한다.  
+common 환경에서 테라폼 IAM에 권한을 부여하는 블록이 있는데, 이 부분의 적용 속도가 느려서 최초 실행시 명령이 실패한다.  
 잠시 기다렸다가 다시 시도하면, 적용이 성공한다.
 
 
@@ -115,3 +115,80 @@ Quit the server with CONTROL-C.
 
 local stage가 아닌 AWS의 MySQL을 사용한건지 데이터베이스 도구로 확인하면 좋다.  
 (나는 JetBrains 사의 DataGrip을 사용한다.)
+
+# 3. Django의 도커 이미지를 만든다.
+
+도코 이미지를 만든 후 AWS ECS Fargate에 배포하기 위해 일반적으로 ECR과의 연계하는 예시가 많다.
+그러나 ECS 자체 설정만으로도 복잡한 단계를 밟아야 하기 때문에, ECS와 ECR을 동시에 하는 것 보다는
+둘을 분리하여 진행하는 것이 효과적이라고 본다. 따라서, 우선은 도커 허브에 public하게 배포한다.
+
+**Uvicorn(Asgi)을 추가한다.**
+
+```bash
+# CHDIR: ${BYFS}/django
+
+$ pipenv install uvicorn~=0.11.3
+...
+```
+
+**도커 이미지를 만든다.**
+
+```bash
+# CHDIR: ${BYFS}/django
+
+$ docker build -t ghilbut/byfs .
+...
+Successfully built ************
+Successfully tagged ghilbut/byfs:latest
+```
+
+**동작을 확인한다.**
+```bash
+# CHDIR: ${BYFS}/django
+
+# run with development server
+$ docker run -it --rm \
+  -e BYFS_DEV_DB_NAME=dev \
+  -e BYFS_DEV_DB_HOST=byfs-dev.db.ghilbut.com \
+  -e BYFS_DEV_DB_PORT=3306 \
+  -e BYFS_DEV_DB_USER=**** \
+  -e BYFS_DEV_DB_PASSWORD=**** \
+  -p 8000:8000 \
+  ghilbut/byfs \
+  ./manage.py runserver 0:8000 --settings=byfs.settings.dev
+Watching for file changes with StatReloader
+Performing system checks...
+
+System check identified no issues (0 silenced).
+March 08, 2020 - 08:02:56
+Django version 3.0.4, using settings 'byfs.settings.dev'
+Starting development server at http://0:8000/
+Quit the server with CONTROL-C.
+...
+
+# run with uvicorn
+$ docker run -it --rm \
+  -e BYFS_DEV_DB_NAME=dev \
+  -e BYFS_DEV_DB_HOST=byfs-dev.db.ghilbut.com \
+  -e BYFS_DEV_DB_PORT=3306 \
+  -e BYFS_DEV_DB_USER=**** \
+  -e BYFS_DEV_DB_PASSWORD=**** \
+  -e DJANGO_SETTINGS_MODULE=byfs.settings.dev \
+  -p 8000:8000 \
+  ghilbut/byfs
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     ASGI 'lifespan' protocol appears unsupported.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0:8000 (Press CTRL+C to quit)
+...
+^C
+INFO:     Shutting down
+INFO:     Finished server process [1]
+```
+
+**도커 허브에 업로드한다.**
+
+```bash
+$ docker push ghilbut/byfs
+```
