@@ -30,6 +30,31 @@ common 환경에서 테라폼 IAM에 권한을 부여하는 블록이 있는데,
 
 스테이지를 분리한 후 각기 다른 스테이지의 MySQL 데이터베이스를 마이그레이션 한다.
 
+## 설정을 분리한다.
+
+* before
+  ```text
+  build-your-first-service
+    │
+    └ django
+        └ src
+            └ byfs
+                └ settings.py
+  ```
+* after
+  ```text
+  build-your-first-service
+    │
+    └ django
+        └ src
+            └ byfs
+                └ settings
+                    ├ __init__.py
+                    ├ base.py
+                    ├ dev.py
+                    └ local.py
+  ```
+
 ## 먼저 lacal 스테이지를 마이그레이션 한다.
 
 ```bash
