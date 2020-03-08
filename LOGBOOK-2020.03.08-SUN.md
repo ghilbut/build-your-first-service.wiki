@@ -219,9 +219,34 @@ $ docker push ghilbut/byfs
 
 # 4. Django를 위한 AWS ECS Fargate 환경을 만든다.
 
+**AWS의 공유 자원을 추가한다.**
+
+공용으로 사용할 ALB를 추가한다. ALB는 리스닝 룰에 따라 매우 다양한 서비스를 하나의 ALB에 붙일 수 있다.
+release 환경을 제외한 모든 내부 환경은 하나의 ALB를 사용하도록 한다.
+
+```bash
+# CHDIR: ${BYFS_PATH}/terraform/environments/common
+
+$ terraform apply
+```
+
+**AWS의 dev 스테이지에 ECS와 부가 서비스를 추가한다.**
+
+ECS를 이용하여 하나의 서비스를 구동하기 위해서는 상당히 다양한 구성 요소가 필요하다.
+원칙적으로 풀세트에는 로그&메트릭 모니터링과 오토스케일 등이 포함되고, ECR을 이용한여 private 저장소에서 도커 이미지를 서비스 해야하나
+아직 private 망을 구성하지 않았기에 도커 허브에서 public으로 이미지를 노출하고
+개발환경 역시 공중망에 일시적으로 노출하도록 한다.
+어짜피, 금전적인 이유로 매일 셧다운 시키니 공중망에 노출된다고 문제 될 것은 없다.
+
+```bash
+# CHDIR: ${BYFS_PATH}/terraform/environments/develop
+
+$ TF_VAR_mysql_username=byfs-dev TF_VAR_mysql_password=byfs-dev-pw terraform apply -var-file=dev.tfvars
+```
+
 # 5. 마무리
 
-## AWS의 dev 스테이지를 제거한다.
+**AWS의 dev 스테이지를 제거한다.**
 
 ```bash
 # CHDIR: ${BYFS_PATH}/terraform/environments/develop
@@ -229,7 +254,7 @@ $ docker push ghilbut/byfs
 $ TF_VAR_mysql_username=byfs-dev TF_VAR_mysql_password=byfs-dev-pw terraform destroy -var-file=dev.tfvars
 ```
 
-## AWS의 공유 자원들을 제거한다.
+**AWS의 공유 자원들을 제거한다.**
 
 ```bash
 # CHDIR: ${BYFS_PATH}/terraform/environments/common
@@ -237,7 +262,7 @@ $ TF_VAR_mysql_username=byfs-dev TF_VAR_mysql_password=byfs-dev-pw terraform des
 $ terraform destroy
 ```
 
-## local 스테이지의 MySQL을 제거한다.
+**local 스테이지의 MySQL을 제거한다.**
 
 ```bash
 # CHDIR: ${BYFS_PATH}/django
