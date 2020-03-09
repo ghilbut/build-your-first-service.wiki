@@ -46,4 +46,24 @@ Superuser created successfully.
 
 # 2. Github Actions를 위한 workflow를 작성한다.
 
-여기에서는 이미 있는 이미지를 배포하는 것까지만 우선 작성한다.
+## 이미 존재하는 이미지로 배포하는 것까지만 우선 작성한다. [#10](../../issues/10)
+
+Github Actions는 ***${REPOPATH}/.github/workflows*** 하위의 ***yaml*** 파일들에 반응한다. 그래서 이에 대응하는 디렉토리와 파일들을 만든다.
+
+```bash
+# CHDIR: ${BYFS_PATH}/
+
+$ mkdir -p .github/workflows
+$ touch .github/workflows/deploy-dev-django.yml
+```
+
+Github의 Secrets에 아래의 이름으로 AWS 키들을 등록한다.
+* BYFS_AWS_ACCESS_KEY_ID
+* BYFS_AWS_SECRET_ACCESS_KEY
+* BYFS_AWS_REGION
+
+## AWS Secret Manager를 사용한다.
+
+배포 워크플로우를 작성하다 보니, 데이터베이스를 위한 환경변수들의 보안에 대한 문제가 보인다.
+소스파일에 해당 내요들이 직접적으로 기입되지 않도록 할 필요가 있다.
+Task Definitions의 secrets 필드를 이용하면, 동적으로 Secret Manager에서 값을 얻어올 수 있다.
