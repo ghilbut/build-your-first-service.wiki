@@ -69,5 +69,33 @@ Github의 Secrets에 아래의 이름으로 AWS 키들을 등록한다.
 [[Issue #17] Make secrets for django with Terraform](../../issues/17)
 
 배포 워크플로우를 작성하다 보니, 데이터베이스를 위한 환경변수들의 보안에 대한 문제가 보인다.
-소스파일에 해당 내요들이 직접적으로 기입되지 않도록 할 필요가 있다.
+소스파일에 해당 내용들이 직접적으로 기입되지 않도록 할 필요가 있다.
 Task Definitions의 secrets 필드를 이용하면, 동적으로 Secret Manager에서 값을 얻어올 수 있다.
+
+저녁 약속이 있어 작업을 중지한다.
+
+# 3. 마무리
+
+**AWS의 dev 스테이지를 제거한다.**
+
+```bash
+# CHDIR: ${BYFS_PATH}/terraform/environments/develop
+
+$ TF_VAR_mysql_username=byfs-dev TF_VAR_mysql_password=byfs-dev-pw terraform destroy -var-file=dev.tfvars
+```
+
+**AWS의 공유 자원들을 제거한다.**
+
+```bash
+# CHDIR: ${BYFS_PATH}/terraform/environments/common
+
+$ terraform destroy
+```
+
+**local 스테이지의 MySQL을 제거한다.**
+
+```bash
+# CHDIR: ${BYFS_PATH}/django
+
+$ docker-compose down
+```
